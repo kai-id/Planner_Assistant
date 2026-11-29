@@ -5,6 +5,8 @@ import android.app.TimePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,16 +29,39 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Fängt unerwartete Abstürze ab und zeigt sie lesbar auf dem Bildschirm an
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runOnUiThread {
+                val tv = TextView(this).apply {
+                    text = "Fehler beim Start:\n\n${throwable.stackTraceToString()}"
+                    setPadding(32, 64, 32, 32)
+                    setTextIsSelectable(true)
+                }
+                setContentView(ScrollView(this).apply { addView(tv) })
+            }
+        }
+
         super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    MorningAgentScreen()
+
+        try {
+            setContent {
+                MaterialTheme {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        MorningAgentScreen()
+                    }
                 }
             }
+        } catch (e: Exception) {
+            val tv = TextView(this).apply {
+                text = "UI-Fehler:\n\n${e.stackTraceToString()}"
+                setPadding(32, 64, 32, 32)
+                setTextIsSelectable(true)
+            }
+            setContentView(ScrollView(this).apply { addView(tv) })
         }
     }
 }
