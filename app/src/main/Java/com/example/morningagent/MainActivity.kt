@@ -45,6 +45,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         try {
+            WorkManager.initialize(
+                applicationContext,
+                Configuration.Builder().build()
+            )
+        } catch (_: IllegalStateException) {
+            // Bereits initialisiert
+        }
+
+        try {
             setContent {
                 MaterialTheme {
                     Surface(
